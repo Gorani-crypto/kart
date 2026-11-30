@@ -338,7 +338,7 @@ body.touch #hud-bottom{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 </div>
 <div class="overlay" id="menu" hidden>
   <div class="card">
-    <div class="eyebrow">트랙과 카트 선택 · 버전 1128-0025</div>
+    <div class="eyebrow">트랙과 카트 선택 · 버전 1130-2330</div>
     <h1>REDLINE</h1>
     <div class="mp-room solo-room">
       <div class="mp-sec">혼자 달리기 · 참가자 <span id="soCount"></span></div>
@@ -7834,7 +7834,20 @@ var SRV_OFF=0; (function srvOff(){ try{ if(typeof firebase!=="undefined"&&fireba
 var EVENTS=[{id:"suneung2026",mul:3,from:Date.parse("2026-11-20T21:40:00+09:00"),to:Date.parse("2026-11-30T23:59:59+09:00"),
   title:"🎓 수능을 축하합니다!",short:"🎓 수능 축하 경험치 3배",
   body:`수험생 여러분, 정말 고생 많으셨어요! 🎉<br>수능을 축하하는 의미로 <b style="color:#ffcf2e">11월 30일까지 모든 경주 경험치가 3배</b>예요.`,
-  list:["기간: 11월 20일(금) ~ 11월 30일(월) 23:59","경험치만큼 받는 돈도 3배로 받아요","오라·쿠폰·캐릭터 경험치 배율과 곱해져요","로그인한 플레이어만 받을 수 있어요 (게스트는 경험치 없음)"]}];
+  list:["기간: 11월 20일(금) ~ 11월 30일(월) 23:59","경험치만큼 받는 돈도 3배로 받아요","오라·쿠폰·캐릭터 경험치 배율과 곱해져요","로그인한 플레이어만 받을 수 있어요 (게스트는 경험치 없음)"]},
+ {id:"xmas2026",mul:3,from:Date.parse("2026-12-01T00:00:00+09:00"),to:Date.parse("2026-12-31T23:59:59+09:00"),
+  title:"🎄 메리 크리스마스!",short:"🎄 크리스마스 경험치 3배",
+  body:`12월 한 달 동안 크리스마스 이벤트! ❄️<br><b style="color:#ffcf2e">12월 31일까지 모든 경주 경험치가 3배</b>예요. 눈 내리는 트랙에서 달려 보세요!`,
+  list:["기간: 12월 1일(화) 00:00 ~ 12월 31일(목) 23:59","경험치만큼 받는 돈도 3배로 받아요","오라·쿠폰·캐릭터 경험치 배율과 곱해져요","12월 동안 화면에 눈이 내려요","로그인한 플레이어만 받을 수 있어요 (게스트는 경험치 없음)"]}];
+/* 12월: 화면 전체에 눈 (클릭 방해 없음, 가벼운 2D 캔버스) */
+(function(){ const on=()=>{ const t=evNow(); return t>=Date.parse("2026-12-01T00:00:00+09:00")&&t<=Date.parse("2026-12-31T23:59:59+09:00"); };
+  let cv=null, cx=null, fl=[], W=0, H=0, last=0;
+  const size=()=>{ const d=Math.min(1.5,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; cx.setTransform(d,0,0,d,0,0); const n=Math.round(Math.min(160,W*H/9000)); while(fl.length<n) fl.push(mk(true)); fl.length=n; };
+  const mk=(any)=>({x:Math.random()*W,y:any?Math.random()*H:-10,r:1+Math.random()*2.6,v:28+Math.random()*50,s:Math.random()*6.28,w:.6+Math.random()*1.2,a:.55+Math.random()*.4});
+  const loop=(ts)=>{ requestAnimationFrame(loop); if(!on()){ if(cv) cv.style.display="none"; return; } if(!cv){ cv=document.createElement("canvas"); cv.id="rlSnow"; cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45"; cx=cv.getContext("2d"); document.body.appendChild(cv); addEventListener("resize",size); size(); }
+    cv.style.display=""; const dt=Math.min(.05,(ts-(last||ts))/1000); last=ts; cx.clearRect(0,0,W,H); cx.fillStyle="#fff";
+    for(const f of fl){ f.y+=f.v*dt; f.s+=dt*f.w; f.x+=Math.sin(f.s)*12*dt; if(f.y>H+6){ Object.assign(f,mk(false)); } cx.globalAlpha=f.a; cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.283); cx.fill(); } cx.globalAlpha=1; };
+  requestAnimationFrame(loop); })();
 function evNow(){ return Date.now()+(SRV_OFF||0); }
 function xpEvent(){ const t=evNow(); return EVENTS.find(e=>t>=e.from&&t<=e.to)||null; }
 function xpEventMul(){ const e=xpEvent(); return e?e.mul:1; }
@@ -7962,7 +7975,7 @@ function cardEvN(){ return cardEvOn()?((typeof TR!=="undefined"&&TR&&TR.def&&TR.
 function evOpen(tab,got){ shopCss(); EVTAB=tab||EVTAB; let o=document.getElementById("rlEvent"); if(o) o.remove(); o=document.createElement("div"); o.id="rlEvent"; document.body.appendChild(o);
   o.style.cssText="position:fixed;inset:0;z-index:5100;display:grid;place-items:center;background:rgba(0,0,0,.8)"; o.onclick=e=>{ if(e.target===o) o.remove(); };
   const e=xpEvent(), lg=typeof ACCT!=="undefined"&&ACCT&&ACCT.user, A=attState();
-  const ce=cardEvOn(), tabs=[["att","📅","출석 체크"],["daily","✅","일일 미션"+((typeof dmReady==="function"&&dmReady())?" 🔴":"")]].concat(e?[["ev","🎓","수능 축하 EXP ×"+e.mul]]:[]).concat(ce?[["card","🃏","완주 강화 카드"]]:[]).concat(winEvOn()?[["win","🏆","멀티 10승"]]:[]); if(EVTAB==="card"&&!ce) EVTAB="att"; if(EVTAB==="win"&&!winEvOn()) EVTAB="att";
+  const ce=cardEvOn(), tabs=[["att","📅","출석 체크"],["daily","✅","일일 미션"+((typeof dmReady==="function"&&dmReady())?" 🔴":"")]].concat(e?[["ev",(e.short||"").split(" ")[0]||"🎉",(e.short||"").replace(/^\S+\s*/,"").replace(/ 경험치 /," EXP ×").replace(/배$/,"")]]:[]).concat(ce?[["card","🃏","완주 강화 카드"]]:[]).concat(winEvOn()?[["win","🏆","멀티 10승"]]:[]); if(EVTAB==="card"&&!ce) EVTAB="att"; if(EVTAB==="win"&&!winEvOn()) EVTAB="att";
   let body="";
   if(EVTAB==="att"){ const cells=ATT.map((r,i)=>{ const d=i+1, done=lg&&d<=A.n&&!(A.n>=28&&false), today=lg&&A.today&&d===A.n, next=lg&&!A.today&&d===(A.n>=28?1:A.n+1);
       return `<div class="atC ${r.big?"big":""} ${done?"done":""} ${today?"today":""} ${next?"next":""}"><span class="d">${d}일</span><span class="i">${attIcon(r)}</span><span class="t">${attTxt(r)}</span>${done?`<span class="st">✔</span>`:""}</div>`; }).join("");
